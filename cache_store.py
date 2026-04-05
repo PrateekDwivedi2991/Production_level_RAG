@@ -40,4 +40,13 @@ def get(key:str)->Optional[str]:
         if time.time() < expiry:
             return value
         return None
-    
+
+def set(key:str, value:str, ttl:int=3600)->None:
+    """Set a value in the cache with an optional TTL (in seconds)"""
+    if USE_REDIS:
+        try:
+            redis_client.setex(_key(key), ttl, value)
+        except Exception as e:
+            logging.error(f"Error setting key '{key}' in Redis: {e}")
+    else:
+        _client[key] = (value, time.time() + ttl)
